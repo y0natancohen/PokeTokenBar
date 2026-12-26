@@ -1137,6 +1137,7 @@ struct CollectionView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .fitsPopoverColumn()
 
                 filterToolbar
 
