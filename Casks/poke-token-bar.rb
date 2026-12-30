@@ -2,8 +2,8 @@
 # .github/workflows/fork-release.yml rewrites `version` and `sha256` after each release.
 # No `zap` stanza on purpose: no brew command may delete the save folder.
 cask "poke-token-bar" do
-  version "2.5.8,4.2"
-  sha256 "7e2332d298bebf8a64a2a0c2f41cdad9b89a72d93263d7bf506db97121e0dd09"
+  version "2.5.8,5.15"
+  sha256 "f3e9faf32bc773225215e040c255cb261be2942133ef9a0ca56bdc913bc34d40"
 
   url "https://github.com/y0natancohen/PokeTokenBar/releases/download/fork-v#{version.csv.first}-#{version.csv.second}/PokeTokenBar.zip"
   name "PokeTokenBar"
