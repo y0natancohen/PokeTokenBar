@@ -182,15 +182,15 @@ final class RegionalIncenseTests: XCTestCase {
     }
 
     func testBiasedWeightsGiveTheRegionExactlyTheStatedShare() throws {
-        // Realistic weights: capture rates, some already halved for collected species.
-        let weights = [255, 127, 190, 45, 3, 100, 22, 255]
+        // Realistic weights: capture rates, some already reduced for collected species.
+        let weights = [255, 63, 190, 45, 3, 100, 11, 255]
         let inRegion = [true, false, true, false, false, true, false, false]
         let biased = try XCTUnwrap(RegionalIncense.biasedWeights(weights, inRegion: inRegion))
         let inTotal = zip(biased, inRegion).filter { $0.1 }.map { $0.0 }.reduce(0, +)
         let total = biased.reduce(0, +)
         XCTAssertEqual(inTotal * 100, total * RegionalIncense.inRegionSharePercent,
                        "in-region weight must be exactly the stated share of the total")
-        // Inside a group the ratios stay: capture rate and the collected ½ still pick the species.
+        // Inside a group the ratios stay: capture rate and the collected ¼ still pick the species.
         for i in weights.indices {
             for j in weights.indices where inRegion[i] == inRegion[j] {
                 XCTAssertEqual(biased[i] * weights[j], biased[j] * weights[i], "ratio \(i):\(j) changed")
@@ -248,7 +248,7 @@ final class RegionalIncenseTests: XCTestCase {
         }
     }
 
-    /// Duplicates stay allowed: a collected species keeps its ½ weight and can still hatch.
+    /// Duplicates stay allowed: a collected species keeps its ¼ weight and can still hatch.
     func testCollectedSpeciesInTheRegionCanStillHatch() async {
         let kantoIDs = RegionPoolProvider.pool().map(\.id).filter { PokedexRegion.kanto.dexRange.contains($0) }
         let collected = kantoIDs.map { "\"\($0):\($0)\"" }.joined(separator: ",")

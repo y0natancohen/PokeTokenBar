@@ -47,8 +47,8 @@ they will become. Each species of the line shows the form when it has it and
 its default otherwise: a sandy Burmy that evolves into Mothim keeps `sandy` on
 record but looks like Mothim. Evolution paths are unchanged.
 
-The draw reuses the species selector's collected-weight adjustment: each
-uncollected form has weight 2 and each collected form has weight 1. Ownership
+The draw favors missing forms: each uncollected form has weight 2 and each
+collected form has weight 1. Ownership
 includes active and recorded Pokémon, regardless of shiny color. In lines where
 several species show the form, it counts as collected only once every one of
 them is owned in it. There is no duplicate streak counter or guaranteed new

@@ -137,7 +137,7 @@ struct PokemonForm: RawRepresentable, Codable, Hashable, Sendable {
 
     /// Chosen only after the species roll: uncollected forms weigh 2, collected forms weigh 1.
     static func roll(_ roll: UInt64, among forms: [PokemonForm], collected: Set<PokemonForm>) -> PokemonForm {
-        let weights = forms.map { CollectionWeight.adjusted(2, isCollected: collected.contains($0)) }
+        let weights = forms.map { collected.contains($0) ? 1 : 2 }
         var remaining = Int(roll % UInt64(weights.reduce(0, +)))
         for (form, weight) in zip(forms.dropLast(), weights) {
             remaining -= weight

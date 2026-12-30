@@ -1870,18 +1870,19 @@ final class CompanionIdentityTests: XCTestCase {
         }
     }
 
-    /// 이미 수집한 base 는 가중치 ½ — 경계 롤에서 선택 구간이 바뀌는 것으로 검증.
-    func testSamplerHalvesCollectedWeight() async {
-        // 미수집: [200, 200] → 경계 200. id=1 수집 시: [100, 200] → 경계 100.
-        // roll ∈ [100, 200) 인 시드는 수집 전엔 id=1, 수집 후엔 id=2 를 뽑는다.
+    /// 이미 수집한 base 는 가중치 ¼ — 경계 롤에서 선택 구간이 바뀌는 것으로 검증.
+    func testSamplerQuartersCollectedWeight() async {
+        // 미수집: [200, 200] → 경계 200. id=1 수집 시: [50, 200] → 경계 50.
+        // roll ∈ [50, 200) 인 시드는 수집 전엔 id=1, 수집 후엔 id=2 를 뽑는다.
         let index = [BaseSpecies(id: 1, captureRate: 200), BaseSpecies(id: 2, captureRate: 200)]
-        // 같은 시드 → 같은 원시 롤값 v. 미수집 총합 400 / 수집 후 총합 300 으로 모듈로만 달라진다.
-        // v%400 < 200 (미수집 → id=1) 이면서 v%300 ≥ 100 (수집 후 → id=2) 인 시드를 찾는다.
+        // 같은 시드 → 같은 원시 롤값 v. 미수집 총합 400 / 수집 후 총합 250 으로 모듈로만 달라진다.
+        // v%400 < 200 (미수집 → id=1) 이면서 v%250 ≥ 50 (수집 후 → id=2) 인 시드를 찾는다.
+        // v%300 < 100 은 가중치가 ½ 이었다면 id=1 이 나올 시드로 좁힌다 — ½ 로 되돌리면 실패한다.
         var found: UInt64?
         for seed: UInt64 in 0..<5000 {
             var r = SeededRNG(seed: seed)
             let v = r.next()
-            if v % 400 < 200, v % 300 >= 100 { found = seed; break }
+            if v % 400 < 200, v % 250 >= 50, v % 300 < 100 { found = seed; break }
         }
         guard let seed = found else { return XCTFail("시드 탐색 실패") }
         // 수집 전: id=1 구간
@@ -1889,11 +1890,11 @@ final class CompanionIdentityTests: XCTestCase {
         let s1 = samplerStore(p1, seed: seed, preloadState: eggReadyState())
         await s1.hatchIfNeeded()
         XCTAssertEqual(s1.state.active?.baseID, 1)
-        // id=1 수집 후: 같은 시드가 id=2 구간으로 밀림 (가중치 ½ 효과)
+        // id=1 수집 후: 같은 시드가 id=2 구간으로 밀림 (가중치 ¼ 효과)
         let p2 = IndexProvider(); p2.index = index
         let s2 = samplerStore(p2, seed: seed, preloadState: eggReadyState(collected: ["1:1"]))
         await s2.hatchIfNeeded()
-        XCTAssertEqual(s2.state.active?.baseID, 2, "수집済 가중치 ½ 로 선택 구간이 이동해야 한다")
+        XCTAssertEqual(s2.state.active?.baseID, 2, "수집済 가중치 ¼ 로 선택 구간이 이동해야 한다")
     }
 
     /// 알 상태 프리패칭 — update 틱에 종이 pre-roll 되어 영속되고, 부화는 pending 을 그대로 사용.

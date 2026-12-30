@@ -337,7 +337,7 @@ enum RegionalIncense {
     static let inRegionSharePercent = 80
 
     /// Rescales hatch weights so in-region candidates hold exactly `inRegionSharePercent` of the total.
-    /// Weights keep their ratios inside each group, so capture rate, the collected ½ and the egg grade
+    /// Weights keep their ratios inside each group, so capture rate, the collected ¼ and the egg grade
     /// filter still decide which species of the region hatches.
     ///
     /// nil = these weights cannot be biased: no candidate is in the region, or the values are too
