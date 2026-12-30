@@ -132,10 +132,10 @@ final class UnownTests: XCTestCase {
                        PokemonForm.unownLetters, "Completion returns selection to uniform weights")
     }
 
-    func testSharedCollectedAdjustmentPreservesCaptureRateRoundingAndMinimum() {
+    func testCollectedAdjustmentPreservesCaptureRateRoundingAndMinimum() {
         for weight in 0...255 {
             XCTAssertEqual(CollectionWeight.adjusted(weight, isCollected: false), max(1, weight))
-            XCTAssertEqual(CollectionWeight.adjusted(weight, isCollected: true), max(1, weight / 2))
+            XCTAssertEqual(CollectionWeight.adjusted(weight, isCollected: true), max(1, weight / 4))
         }
     }
 
@@ -210,8 +210,8 @@ final class UnownTests: XCTestCase {
                 original.dex = forms.map { entry($0) }
                 let s = try store(original, seed: seed, provider: UnownSelectionProvider())
                 var rng = SeededRNG(seed: seed)
-                // Existing species weights: Pikachu 255, collected Unown floor(225 / 2) = 112.
-                let expectedSpecies = rng.next() % 367 < 255 ? 25 : 201
+                // Existing species weights: Pikachu 255, collected Unown floor(225 / 4) = 56.
+                let expectedSpecies = rng.next() % 311 < 255 ? 25 : 201
                 let expectedShiny = rng.next() % PokemonOdds.shinyDenominator == 0
                 let expectedNature = PokemonNature.allCases[Int(rng.next() % UInt64(PokemonNature.allCases.count))]
                 let expectedProfileSeed = rng.next()
